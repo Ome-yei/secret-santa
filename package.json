@@ -1,0 +1,13 @@
+{
+  "name": "secret-santa",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only tools. The site itself needs no build step.",
+  "scripts": {
+    "test": "node tests/db.test.mjs",
+    "dev": "node tests/dev-server.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.2.17"
+  }
+}
