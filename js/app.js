@@ -295,10 +295,12 @@
           : `<p class="empty">${to ? (g ? `No messages yet. Ask ${gn || 'your person'} anything!` : '') : "Your Santa hasn't asked anything yet."}</p>`}</div>
         ${canSend ? `<form class="compose" id="send"><div class="field"><label for="msg" class="sr">Message</label><textarea id="msg" maxlength="1000" rows="2" placeholder="${to ? 'Ask about sizes, colors, allergies…' : 'Write a reply…'}"></textarea></div><button class="btn inline" type="submit" id="sendb">Send</button></form>
         <p class="small">They'll see it next time they open their link.</p>` : ''}</div>`;
-      $('tab-to').onclick = () => { tab = 'to'; draw(); $('tab-to').focus(); };
-      $('tab-from').onclick = () => { tab = 'from'; draw(); $('tab-from').focus(); };
+      // keep the open tab in the address so a refresh stays on it (replaceState doesn't trigger hashchange)
+      const pick = t => { tab = t; history.replaceState(null, '', `#p/${r.token}/messages/${t}`); draw(); $('tab-' + t).focus(); };
+      $('tab-to').onclick = () => pick('to');
+      $('tab-from').onclick = () => pick('from');
       const tl = app.querySelector('[role=tablist]');
-      tl.onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { tab = tab === 'to' ? 'from' : 'to'; draw(); $('tab-' + tab).focus(); } };
+      tl.onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') pick(tab === 'to' ? 'from' : 'to'); };
       if ($('send')) $('send').onsubmit = async e => {
         e.preventDefault();
         const body = $('msg').value.trim();
@@ -417,5 +419,17 @@
 
   $('skip').onclick = e => { e.preventDefault(); app.focus(); };
   addEventListener('hashchange', () => { toastEl.hidden = true; render().then(() => { scrollTo(0, 0); }); });
+  // Home-screen apps (and phone browsers) often resume showing the old screen. When someone comes
+  // back after 30+ seconds, load the current page again, unless they're in the middle of writing something.
+  let awayAt = 0;
+  const busy = () => !sheet.hidden || !dlg.hidden
+    || ['msg', 'in-link', 'pn'].some(id => $(id) && $(id).value.trim())
+    || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+  addEventListener('visibilitychange', () => {
+    if (document.hidden) { awayAt = Date.now(); return; }
+    if (awayAt && Date.now() - awayAt > 30000 && !busy()) render();
+    awayAt = 0;
+  });
+  addEventListener('pageshow', e => { if (e.persisted && !busy()) render(); });
   render();
 })();
