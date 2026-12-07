@@ -14,7 +14,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .app{max-width:var(--content-max);margin:0 auto;padding:var(--s-5) var(--gutter) 120px}
 .app.wide{max-width:var(--admin-max)}
 .app.bare{padding-bottom:var(--s-7)}
-.hi{color:var(--c-text-muted);margin:0 0 var(--s-5);font-weight:300;font-size:17px}
+.hi{color:var(--c-text-muted);margin:0 0 var(--s-5);font:300 17px/var(--lh-body) var(--f-body)}
 h1{font-family:var(--f-display);font-weight:400;font-size:var(--fs-lg);line-height:var(--lh-heading);margin:0 0 6px;text-wrap:balance}
 h2{font-size:var(--fs-md);font-weight:600;margin:0 0 6px;line-height:var(--lh-heading)}
 .sub{color:var(--c-text-muted);margin:0 0 var(--s-5)}

@@ -128,13 +128,13 @@
     document.title = TITLES.santa;
     const base = '#p/' + r.token;
     if (me.phase === 'before') {
-      app.innerHTML = `<p class="hi">Hi ${esc(me.name)} 👋</p><div class="stage"><div class="tag"><p class="for">Your person will appear here</p><p class="nm hid" aria-hidden="true">· · ·</p></div></div>
+      app.innerHTML = `<h1 class="hi">Hi ${esc(me.name)} 👋</h1><div class="stage"><div class="tag"><p class="for">Your person will appear here</p><p class="nm hid" aria-hidden="true">· · ·</p></div></div>
         <p class="sub" style="margin-top:var(--s-4)">The names haven't been drawn yet. You'll be able to see your person here once the organizer runs the draw.</p>
         <p>In the meantime, start your wishlist so your Santa has ideas.</p><a class="btn" href="${base}/my-list">Start my wishlist</a>`;
       return;
     }
     if (me.phase === 'ready') {
-      app.innerHTML = `<p class="hi">Hi ${esc(me.name)}, the names are in</p><div class="stage"><div class="tag"><p class="for">You're the Secret Santa for</p><p class="nm hid"><span aria-hidden="true">? ? ?</span><span class="sr">hidden until you reveal</span></p></div></div>
+      app.innerHTML = `<h1 class="hi">Hi ${esc(me.name)}, the names are in</h1><div class="stage"><div class="tag"><p class="for">You're the Secret Santa for</p><p class="nm hid"><span aria-hidden="true">? ? ?</span><span class="sr">hidden until you reveal</span></p></div></div>
         <p class="sub" style="margin-top:var(--s-4)">Make sure nobody's looking over your shoulder.</p><button class="btn" type="button" id="reveal">Reveal my person</button>`;
       $('reveal').onclick = async e => {
         e.target.disabled = true;
@@ -145,7 +145,7 @@
     }
     const g = me.giftee, vis = shown.has(r.token), n = me.items;
     const swing = swingNext; swingNext = false;
-    app.innerHTML = `<p class="hi">Hi ${esc(me.name)}</p>
+    app.innerHTML = `<h1 class="hi">Hi ${esc(me.name)}</h1>
       <div class="stage"><div class="tag ${swing ? 'swing' : ''}"><p class="for">You're the Secret Santa for</p><p class="nm ${vis ? '' : 'hid'}" aria-live="polite">${vis ? esc(g.name) : '<span aria-hidden="true">• • • •</span><span class="sr">name hidden</span>'}</p></div></div>
       <div class="toggle"><button class="lnk" type="button" id="hide">${vis ? 'Hide' : 'Tap to show'}</button></div>
       <div class="facts"><div class="card"><span>Spend up to</span><b>${me.budget != null ? money(me.budget) : 'To be decided'}</b></div><div class="card"><span>Gift exchange</span><b>${esc(fmtDate(me.date) || 'To be decided')}</b></div></div>
