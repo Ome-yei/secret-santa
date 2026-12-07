@@ -1,25 +1,8 @@
 // Runs db/schema.sql in an in-memory Postgres (PGlite) and checks the security and draw rules.
 // Dev-only: `npm test`. Never shipped to the browser.
-import { PGlite } from '@electric-sql/pglite';
+import { freshDb } from './pgdb.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-
-export async function freshDb() {
-  const db = new PGlite();
-  await db.exec(`create role anon nologin; create role authenticated nologin;`);
-  const schema = fs.readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8');
-  const res = await db.exec(schema);
-  const link = res.at(-1).rows[0].organizer_link;
-  const otoken = link.split('#o/')[1];
-  // call a public function with named args, like PostgREST does
-  const call = async (fn, args = {}) => {
-    const keys = Object.keys(args);
-    const sql = `select public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}`).join(', ')}) as r`;
-    const r = await db.query(sql, keys.map(k => args[k]));
-    return r.rows[0].r;
-  };
-  return { db, call, otoken, link };
-}
 
 const fails = async (p, code) => {
   try { await p; } catch (e) { assert.equal(e.message, code); return; }

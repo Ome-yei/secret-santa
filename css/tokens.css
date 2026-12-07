@@ -1,0 +1,57 @@
+/* Generated from project/04-design/tokens.json. Change values there first, then here. */
+@font-face{font-family:"Lexend";font-weight:300;font-style:normal;font-display:swap;src:url(../fonts/lexend-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Lexend";font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/lexend-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Lexend";font-weight:600;font-style:normal;font-display:swap;src:url(../fonts/lexend-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Young Serif";font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/young-serif-latin-400-normal.woff2) format("woff2")}
+
+:root{
+  color-scheme:dark;
+  /* colour */
+  --c-bg:#12352B;
+  --c-bg-deep:#0C241D;
+  --c-surface:#25453C;
+  --c-line:#3D5C52;
+  --c-text:#F5F7F6;
+  --c-text-muted:#B8CDC5;
+  --c-placeholder:#8FA79E;
+  --c-primary:#C8304A;
+  --c-on-primary:#FFFFFF;
+  --c-primary-hover:#B02840;
+  --c-primary-pressed:#982237;
+  --c-accent:#FFB3C0;
+  --c-kraft:#C9A574;
+  --c-kraft-edge:#A9874F;
+  --c-kraft-ink:#2A1D1F;
+  --c-kraft-hidden:#7D6447;
+  --c-string:#C8304A;
+  --c-success:#8FD3B0;
+  --c-warning:#FFD27A;
+  --c-error:#FF8A9B;
+  --c-focus:#FFD27A;
+  --c-overlay:rgba(4,14,11,.72);
+  --c-bubble-mine:#3A2930;
+  --c-bubble-mine-line:#5B3A45;
+  /* type */
+  --f-display:"Young Serif",Georgia,serif;
+  --f-body:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --fs-xs:14px;
+  --fs-sm:16px;
+  --fs-md:20px;
+  --fs-lg:32px;
+  --fs-xl:clamp(44px,12vw,64px);
+  --lh-tight:1.05;
+  --lh-heading:1.2;
+  --lh-body:1.6;
+  /* space */
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:64px;
+  /* radius */
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-pill:999px;--r-tag:6px 16px 16px 6px;
+  /* shadow (paper tag only) */
+  --sh-tag:drop-shadow(0 3px 0 var(--c-kraft-edge)) drop-shadow(0 10px 14px rgba(0,0,0,.35));
+  /* sizing */
+  --target-min:44px;
+  --target-btn:48px;
+  --content-max:560px;
+  --admin-max:880px;
+  --gutter:16px;
+}
