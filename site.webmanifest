@@ -1,7 +1,6 @@
 {
   "name": "Family Secret Santa",
   "short_name": "Secret Santa",
-  "start_url": "./",
   "display": "standalone",
   "background_color": "#12352B",
   "theme_color": "#12352B",

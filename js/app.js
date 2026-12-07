@@ -101,13 +101,26 @@
   function viewWelcome() {
     const r = store.get();
     document.title = 'Family Secret Santa';
-    const cont = r && /^[0-9a-f]{32}$/.test(r.token)
+    const known = r && /^[0-9a-f]{32}$/.test(r.token);
+    // Home-screen apps on iPhone keep their own storage, so go straight to the remembered person there.
+    if (known && matchMedia('(display-mode: standalone)').matches) { location.replace('#p/' + r.token); return; }
+    const cont = known
       ? `<a class="btn" href="#p/${r.token}">Continue as ${esc(r.name)}</a><button class="lnk" type="button" id="forget">Not you? Forget this device</button>`
-      : `<p class="small">Don't have your link? Ask the organizer to send it again.</p>`;
+      : `<form id="pastef" novalidate><div class="field" id="f-link"><label for="in-link">Paste your link</label><input id="in-link" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="The link from your text message"></div><button class="btn" type="submit">Open my page</button></form>
+        <p class="small">Don't have your link? Ask the organizer to send it again.</p>`;
     app.innerHTML = `<div class="center"><img class="gift" src="img/illustration-gift.svg" alt=""><h1>Family Secret Santa</h1>
       <p class="sub">This is our family's private gift exchange. Everyone gets their own link to draw a name and share a wishlist.</p>${cont}
       <p class="foot">This site only stores first names, wishlist ideas and Secret Santa messages for our family exchange. No ads, no tracking.<br>Made for our family 🎄 · Lost your link? Ask the organizer.</p></div>`;
     if ($('forget')) $('forget').onclick = () => { store.clear(); render(); };
+    if ($('pastef')) $('pastef').onsubmit = e => {
+      e.preventDefault();
+      const m = $('in-link').value.trim().toLowerCase().match(/(?:^|#)(p\/[0-9a-f]{32}|o\/[0-9a-f]{64})(?![0-9a-f])/);
+      const f = $('f-link'); f.querySelector('.err')?.remove();
+      if (m) { f.classList.remove('bad'); location.hash = m[1]; return; }
+      f.classList.add('bad'); $('in-link').setAttribute('aria-describedby', 'link-err');
+      f.insertAdjacentHTML('beforeend', '<p class="err" id="link-err">That doesn\'t look like a Secret Santa link. Copy the whole link from the text the organizer sent you.</p>');
+      $('in-link').focus();
+    };
   }
 
   function viewBad() {
