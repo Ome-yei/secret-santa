@@ -162,9 +162,9 @@
       <div class="stage"><div class="tag ${swing ? 'swing' : ''}"><p class="for">You're the Secret Santa for</p><p class="nm ${vis ? '' : 'hid'}" aria-live="polite">${vis ? esc(g.name) : '<span aria-hidden="true">• • • •</span><span class="sr">name hidden</span>'}</p></div></div>
       <div class="toggle"><button class="lnk" type="button" id="hide">${vis ? 'Hide' : 'Tap to show'}</button></div>
       <div class="facts"><div class="card"><span>Spend up to</span><b>${me.budget != null ? money(me.budget) : 'To be decided'}</b></div><div class="card"><span>Gift exchange</span><b>${esc(fmtDate(me.date) || 'To be decided')}</b></div></div>
-      <a class="btn" href="${base}/family/${g.id}">See ${esc(g.name)}'s wishlist</a>
+      <a class="btn" href="${base}/family/${g.id}">See ${vis ? esc(g.name) + "'s" : 'their'} wishlist</a>
       <ul class="rows">
-        <li><a href="${base}/messages/to"><span>Ask ${esc(g.name)} a question<small>They won't know it's you</small></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="${base}/messages/to"><span>Ask ${vis ? esc(g.name) : 'your person'} a question<small>They won't know it's you</small></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="${base}/my-list"><span>My wishlist (${plural(n, 'idea')})${n < 3 ? "<small>Add a few ideas so your Santa isn't guessing.</small>" : ''}</span><span class="chev" aria-hidden="true">›</span></a></li>
         ${me.unread ? `<li><a href="${base}/messages"><span>You have ${me.unread === 1 ? '1 new message' : me.unread + ' new messages'}</span><span class="chev" aria-hidden="true">›</span></a></li>` : ''}
         <li><a href="${base}/family"><span>Everyone's wishlists</span><span class="chev" aria-hidden="true">›</span></a></li>
@@ -269,11 +269,12 @@
     const w = await API.wishlist(r.token, r.id);
     if (w.mine) { location.replace(`#p/${r.token}/my-list`); return; }
     document.title = `${w.name}'s wishlist · Secret Santa`;
-    const L = w.items, nm = esc(w.name);
+    // While the name is hidden on My Santa, don't mark this list as theirs.
+    const L = w.items, nm = esc(w.name), mine = w.is_my_giftee && shown.has(r.token);
     app.innerHTML = `<a class="lnk" href="#p/${r.token}/family">‹ All wishlists</a><div><span class="tag head"><h1>${nm}'s wishlist</h1></span></div>
       <p class="small" style="margin:0 0 var(--s-2)">${L.length ? plural(L.length, 'idea') : ''}</p>
-      ${w.is_my_giftee && L.length ? `<div class="ask"><p>Not sure about size or color? Ask ${nm}. They won't see your name.</p><a class="btn sec" href="#p/${r.token}/messages/to">Ask ${nm} a question</a></div>` : ''}
-      ${L.length ? L.map(it => itemHTML(it, false)).join('') : `<div class="empty"><p>${nm} hasn't added any ideas yet.</p>${w.is_my_giftee ? `<p>Send them a nudge? They won't know it's from you.</p><a class="btn sec" href="#p/${r.token}/messages/to">Send a nudge</a>` : ''}</div>`}`;
+      ${mine && L.length ? `<div class="ask"><p>Not sure about size or color? Ask ${nm}. They won't see your name.</p><a class="btn sec" href="#p/${r.token}/messages/to">Ask ${nm} a question</a></div>` : ''}
+      ${L.length ? L.map(it => itemHTML(it, false)).join('') : `<div class="empty"><p>${nm} hasn't added any ideas yet.</p>${mine ? `<p>Send them a nudge? They won't know it's from you.</p><a class="btn sec" href="#p/${r.token}/messages/to">Send a nudge</a>` : ''}</div>`}`;
   }
 
   async function viewMessages(r, me) {
@@ -281,16 +282,17 @@
     const th = await API.threads(r.token);
     if (!th.open) { app.innerHTML = `<h1>Messages</h1><p class="sub">Messages open once names are drawn.</p>`; return; }
     let tab = r.tab === 'to' || r.tab === 'from' ? r.tab : (th.from_unread && !th.to_unread ? 'from' : th.revealed ? 'to' : 'from');
-    const g = th.giftee;
+    // While the name is hidden on My Santa, call them "your person" here too.
+    const g = th.giftee, gn = g && shown.has(r.token) ? esc(g) : null;
     const draw = () => {
       const to = tab === 'to', T = to ? th.to : th.from;
       const canSend = to ? th.revealed : th.can_reply;
       app.innerHTML = `<h1>Messages</h1>
-        <div class="tabs" role="tablist" aria-label="Conversations"><button role="tab" type="button" id="tab-to" aria-selected="${to}" aria-controls="panel">${g ? 'To ' + esc(g) : 'To my person'}${th.to_unread ? ` <span class="badge">${th.to_unread}</span>` : ''}</button><button role="tab" type="button" id="tab-from" aria-selected="${!to}" aria-controls="panel">From my Santa${th.from_unread ? ` <span class="badge">${th.from_unread}</span>` : ''}</button></div>
+        <div class="tabs" role="tablist" aria-label="Conversations"><button role="tab" type="button" id="tab-to" aria-selected="${to}" aria-controls="panel">${gn ? 'To ' + gn : 'To my person'}${th.to_unread ? ` <span class="badge">${th.to_unread}</span>` : ''}</button><button role="tab" type="button" id="tab-from" aria-selected="${!to}" aria-controls="panel">From my Santa${th.from_unread ? ` <span class="badge">${th.from_unread}</span>` : ''}</button></div>
         <div id="panel" role="tabpanel">
-        <p class="small">${to ? (g ? `${esc(g)} will see this as from "Your Secret Santa." Your name stays hidden.` : 'Reveal your person first, then you can ask them questions here.') : "Your Secret Santa can send you questions here. Reply and they'll see your answer."}</p>
-        <div class="thread">${T.length ? T.map(m => `<div class="bub ${m.mine ? 'me' : ''}"><small>${m.mine ? 'You' : to ? esc(g) : 'Your Secret Santa'}</small>${esc(m.body)}</div>`).join('')
-          : `<p class="empty">${to ? (g ? `No messages yet. Ask ${esc(g)} anything!` : '') : "Your Santa hasn't asked anything yet."}</p>`}</div>
+        <p class="small">${to ? (g ? `${gn || 'Your person'} will see this as from "Your Secret Santa." Your name stays hidden.` : 'Reveal your person first, then you can ask them questions here.') : "Your Secret Santa can send you questions here. Reply and they'll see your answer."}</p>
+        <div class="thread">${T.length ? T.map(m => `<div class="bub ${m.mine ? 'me' : ''}"><small>${m.mine ? 'You' : to ? (gn || 'Your person') : 'Your Secret Santa'}</small>${esc(m.body)}</div>`).join('')
+          : `<p class="empty">${to ? (g ? `No messages yet. Ask ${gn || 'your person'} anything!` : '') : "Your Santa hasn't asked anything yet."}</p>`}</div>
         ${canSend ? `<form class="compose" id="send"><div class="field"><label for="msg" class="sr">Message</label><textarea id="msg" maxlength="1000" rows="2" placeholder="${to ? 'Ask about sizes, colors, allergies…' : 'Write a reply…'}"></textarea></div><button class="btn inline" type="submit" id="sendb">Send</button></form>
         <p class="small">They'll see it next time they open their link.</p>` : ''}</div>`;
       $('tab-to').onclick = () => { tab = 'to'; draw(); $('tab-to').focus(); };
